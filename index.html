@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>AI와 공존하는 미래 전문가</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="student">
+<div class="wrap">
+  <header class="top">
+    <svg class="mascot" viewBox="0 0 64 64" aria-hidden="true">
+      <line x1="32" y1="5" x2="32" y2="14" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="32" cy="6" r="4" fill="#ffe14d" stroke="#111" stroke-width="2.5"/>
+      <rect x="4" y="27" width="7" height="12" rx="3" fill="#ff6b6b" stroke="#111" stroke-width="2.5"/>
+      <rect x="53" y="27" width="7" height="12" rx="3" fill="#ff6b6b" stroke="#111" stroke-width="2.5"/>
+      <rect x="9" y="14" width="46" height="38" rx="12" fill="#b9a6ff" stroke="#111" stroke-width="2.5"/>
+      <rect x="15" y="21" width="34" height="22" rx="8" fill="#fff" stroke="#111" stroke-width="2.5"/>
+      <circle cx="25" cy="31" r="3.2" fill="#111"/>
+      <circle cx="39" cy="31" r="3.2" fill="#111"/>
+      <path d="M28 37 Q32 40 36 37" stroke="#111" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+      <rect x="22" y="52" width="20" height="7" rx="3" fill="#9fdcff" stroke="#111" stroke-width="2.5"/>
+    </svg>
+    <div>
+      <div class="eyebrow" id="eyebrow">미니 토론</div>
+      <h1 id="appTitle" class="holdable">AI와 공존하는 미래 전문가</h1>
+    </div>
+  </header>
+  <div id="steps" class="steps"></div>
+
+<!-- ===== 학생 화면 ===== -->
+<div id="studentView">
+  <!-- 입장 -->
+  <section id="login" class="card" hidden>
+    <h2 style="margin-bottom:6px">반가워요!</h2>
+    <p style="margin:0 0 14px;color:var(--muted)">학번과 이름을 정확히 적어 주세요. 한 번 들어가면 바꿀 수 없어요.</p>
+    <label class="jua">학번<input id="sid" inputmode="numeric" maxlength="6" placeholder="예: 30601" autocomplete="off"></label>
+    <label class="jua">이름<input id="sname" maxlength="10" placeholder="이름" autocomplete="off"></label>
+    <button id="enterBtn" class="btn primary wide">시작하기</button>
+    <p id="loginMsg" class="msg"></p>
+  </section>
+
+  <section id="main" hidden>
+    <div class="who" id="whoText"></div>
+
+    <!-- 1. 생각 쓰기 -->
+    <div id="vWrite" hidden>
+      <div class="card question">
+        <div class="q-label">1 · 생각 쓰기</div>
+        <p class="q-text">AI가 잘하는 일과 사람이 해야 하는 일을 한 줄씩 적어 보자!</p>
+      </div>
+      <div class="card">
+        <label class="field"><span class="tag ai">AI가 잘하는 일</span>
+          <textarea id="aiText" data-len="maxLen" rows="2" placeholder="AI는 어떤 일을 사람보다 빠르고 정확하게 할 수 있을까?"></textarea>
+          <span class="counter" id="aiCount"></span>
+        </label>
+        <label class="field"><span class="tag human">사람이 해야 하는 일</span>
+          <textarea id="humanText" data-len="maxLen" rows="2" placeholder="AI에게 맡기면 안 되는, 사람만 할 수 있는 일은 뭘까?"></textarea>
+          <span class="counter" id="humanCount"></span>
+        </label>
+        <button id="thoughtBtn" class="btn primary wide">제출하기</button>
+        <p id="thoughtMsg" class="msg"></p>
+      </div>
+      <button id="goBoardBtn" class="btn sun wide" hidden>친구 생각 보러 가기 →</button>
+    </div>
+
+    <!-- 2. 친구 생각 -->
+    <div id="vBoard" hidden>
+      <div class="card question">
+        <div class="q-label">2 · 친구 생각</div>
+        <p class="q-text">친구 생각을 눌러서 동의하거나 반박하는 댓글을 달아 보자!</p>
+      </div>
+      <div class="split">
+        <div class="lane ai"><div class="lane-head">AI가 잘하는 일</div><div id="laneAi"></div></div>
+        <div class="lane human"><div class="lane-head">사람이 해야 하는 일</div><div id="laneHuman"></div></div>
+      </div>
+    </div>
+
+    <!-- 3. 정리하기 -->
+    <div id="vAnswer" hidden>
+      <div class="card question">
+        <div class="q-label">3 · 정리하기</div>
+        <p class="q-text"><span class="cfg-question"></span></p>
+      </div>
+      <div class="card">
+        <label class="field">
+          <textarea id="answerText" data-len="answerLen" rows="4" placeholder="친구들 생각과 댓글을 떠올리며 내 생각을 정리해 보자"></textarea>
+          <span class="counter" id="answerCount"></span>
+        </label>
+        <button id="answerBtn" class="btn primary wide">제출하기</button>
+        <p id="answerMsg" class="msg"></p>
+      </div>
+    </div>
+
+    <!-- 4. 스스로 확인하기 -->
+    <div id="vQuiz" hidden>
+      <div class="card question">
+        <div class="q-label">4 · 스스로 확인하기</div>
+        <p class="q-text">호르몬, 얼마나 기억하고 있을까?</p>
+      </div>
+      <div id="quizBox"></div>
+      <button id="quizBtn" class="btn sun wide">채점하기</button>
+      <p id="quizMsg" class="msg"></p>
+    </div>
+  </section>
+</div>
+
+<!-- 댓글 시트 -->
+<div id="sheetBack" class="sheet-back" hidden>
+  <div class="sheet">
+    <div class="sheet-head">
+      <span id="sheetTag" class="tag"></span>
+      <button id="sheetClose" class="x" aria-label="닫기">✕</button>
+    </div>
+    <div id="sheetTarget" class="target"></div>
+    <div class="clist-title">댓글</div>
+    <div id="sheetList" class="clist"></div>
+    <input id="cmtText" data-len="commentLen" placeholder="왜 그렇게 생각하는지 적어 보자" autocomplete="off">
+    <div class="send-two">
+      <button id="sendYes" class="btn yes">동의해요 👍</button>
+      <button id="sendNo" class="btn no">반박해요 ✋</button>
+    </div>
+    <p id="cmtMsg" class="msg"></p>
+  </div>
+</div>
+<!-- ===== 교사 화면 (제목을 꾹 눌러 들어옴) ===== -->
+<section id="teacherView" hidden>
+  <!-- 오른쪽 위: 수업 관리 (교사 화면에 들어오면 제목 줄 오른쪽으로 옮겨짐) -->
+  <div id="tAdmin" class="admin">
+    <button id="tLock" class="btn small lock" hidden></button>
+    <button id="tArchiveBtn" class="btn small danger">새 반 시작</button>
+    <button id="tExitBtn" class="btn small">학생 화면으로</button>
+  </div>
+
+  <!-- 아래 줄: 왼쪽 보기 탭 / 오른쪽 수업 도구 -->
+  <div class="toolbar">
+    <div class="stage-ctl" id="tViews"></div>
+    <span class="spacer"></span>
+    <button id="tNamesBtn" class="btn small">이름 보기</button>
+    <button id="tPickBtn" class="btn small primary">발표자 뽑기</button>
+  </div>
+  <p id="tMsg" class="msg"></p>
+
+  <!-- 1. 생각 쓰기 -->
+  <div id="tWrite" hidden>
+    <div class="card question">
+      <div class="q-label">1 · 생각 쓰기 (항상 열림)</div>
+      <p class="q-text">AI가 잘하는 일과 사람이 해야 하는 일을 한 줄씩 적어 보자!</p>
+    </div>
+    <div class="card">
+      <div class="stat"><b id="tWriteCount">0</b>명 제출</div>
+      <div id="tWriteNames" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- 2. 친구 생각 보기 -->
+  <div id="tBoard" hidden>
+    <div class="card question">
+      <div class="q-label">2 · 친구 생각 (내 생각을 제출한 학생에게 자동으로 열림)</div>
+      <p class="q-text">친구 생각에 동의하거나 반박하는 댓글을 달아 보자!</p>
+    </div>
+    <div class="split">
+      <div class="lane ai"><div class="lane-head">AI가 잘하는 일</div><div id="tLaneAi"></div></div>
+      <div class="lane human"><div class="lane-head">사람이 해야 하는 일</div><div id="tLaneHuman"></div></div>
+    </div>
+  </div>
+
+  <!-- 3. 질문에 답하기 -->
+  <div id="tAnswer" hidden>
+    <div class="card question">
+      <div class="q-label">3 · 정리하기</div>
+      <p class="q-text"><span class="cfg-question"></span></p>
+    </div>
+    <div class="stat" style="margin-bottom:10px"><b id="tAnswerCount">0</b>명 제출</div>
+    <div id="tAnswerWall" class="wall"></div>
+  </div>
+
+  <!-- 4. 스스로 확인하기 -->
+  <div id="tQuiz" hidden>
+    <div class="card question">
+      <div class="q-label">4 · 스스로 확인하기</div>
+      <p class="q-text">호르몬 퀴즈 결과</p>
+    </div>
+    <div class="card">
+      <div class="stat"><b id="tQuizCount">0</b>명 참여 · 평균 <b id="tQuizAvg">0</b>점</div>
+      <div id="tQuizBars" class="bars" style="margin-top:16px"></div>
+    </div>
+    <div id="tQuizList" class="wall"></div>
+  </div>
+</section>
+
+<!-- 크게 보기 -->
+<div id="spot" class="overlay" hidden>
+  <div class="panel">
+    <span id="spotTag" class="tag"></span>
+    <div id="spotWho" class="who-big"></div>
+    <div id="spotText" class="big"></div>
+    <div id="spotCmts" class="clist"></div>
+    <div class="actions"><button id="spotClose" class="btn">닫기</button></div>
+  </div>
+</div>
+
+<!-- 발표자 뽑기 -->
+<div id="pick" class="overlay" hidden>
+  <div class="panel" style="max-width:560px">
+    <div class="pick-sub">두근두근 발표자는…</div>
+    <div id="pickName" class="pick-name">…</div>
+    <div id="pickSub" class="pick-sub"></div>
+    <div class="actions">
+      <button id="pickAgain" class="btn primary">다시 뽑기</button>
+      <button id="pickClose" class="btn">닫기</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- 교사 입장창 (제목을 꾹 누르면 열림) -->
+<div id="gate" class="overlay" hidden>
+  <div class="panel" style="max-width:380px">
+    <h2 style="margin-bottom:12px">교사 입장</h2>
+    <label>교사 키<input id="gateKey" type="password" inputmode="numeric" autocomplete="off"></label>
+    <div class="actions" style="margin-top:4px">
+      <button id="gateCancel" class="btn">취소</button>
+      <button id="gateBtn" class="btn primary">들어가기</button>
+    </div>
+    <p id="gateMsg" class="msg"></p>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/student.js"></script>
+<script src="js/teacher.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
